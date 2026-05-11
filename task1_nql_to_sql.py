@@ -7,6 +7,7 @@ from utils import (
     execute_sql,
     get_db_schema,
     load_test_cases,
+    repair_sql,
     save_results,
 )
 
@@ -84,6 +85,13 @@ def evaluate_task1():
                 syntax_correct = syntax_error is None
 
                 if not syntax_correct:
+                    repaired_sql, repair_error = repair_sql(model, db_schema, nql, generated_sql, syntax_error)
+                    if repaired_sql and not repair_error:
+                        generated_sql = repaired_sql
+                        _, syntax_error = execute_sql(db_path, f"EXPLAIN {generated_sql}")
+                        syntax_correct = syntax_error is None
+
+                if not syntax_correct:
                     if not first_failure_logged:
                         print(f"\n[{model}] 首个语法失败样例")
                         print(f"NQL: {nql}")
@@ -106,6 +114,12 @@ def evaluate_task1():
 
                 correct_syntax += 1
                 generated_result, exec_error = execute_sql(db_path, generated_sql)
+
+                if exec_error:
+                    repaired_sql, repair_error = repair_sql(model, db_schema, nql, generated_sql, exec_error)
+                    if repaired_sql and not repair_error:
+                        generated_sql = repaired_sql
+                        generated_result, exec_error = execute_sql(db_path, generated_sql)
 
                 if exec_error:
                     if not first_failure_logged:

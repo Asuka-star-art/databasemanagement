@@ -8,6 +8,8 @@ from utils import (
     execute_sql,
     get_db_schema,
     load_test_cases,
+    repair_sql,
+    result_to_table,
     save_results,
 )
 
@@ -59,8 +61,7 @@ def evaluate_task2():
                 difficulty = case["difficulty"]
 
                 expected_result, _ = execute_sql(db_path, expected_sql)
-                result_df = pd.DataFrame(expected_result)
-                result_table = result_df.to_string(index=False)
+                result_table = result_to_table(expected_result)
 
                 generated_sql, error = generate_sql_from_result(model, db_schema, result_table)
 
@@ -89,6 +90,14 @@ def evaluate_task2():
                 syntax_correct = syntax_error is None
 
                 if not syntax_correct:
+                    task_input = f"根据这个结果表反推 SQL:\n{result_table}"
+                    repaired_sql, repair_error = repair_sql(model, db_schema, task_input, generated_sql, syntax_error)
+                    if repaired_sql and not repair_error:
+                        generated_sql = repaired_sql
+                        _, syntax_error = execute_sql(db_path, f"EXPLAIN {generated_sql}")
+                        syntax_correct = syntax_error is None
+
+                if not syntax_correct:
                     if not first_failure_logged:
                         print(f"\n[{model}] 首个语法失败样例")
                         print(f"Generated SQL: {generated_sql}")
@@ -110,6 +119,13 @@ def evaluate_task2():
 
                 correct_syntax += 1
                 generated_result, exec_error = execute_sql(db_path, generated_sql)
+
+                if exec_error:
+                    task_input = f"根据这个结果表反推 SQL:\n{result_table}"
+                    repaired_sql, repair_error = repair_sql(model, db_schema, task_input, generated_sql, exec_error)
+                    if repaired_sql and not repair_error:
+                        generated_sql = repaired_sql
+                        generated_result, exec_error = execute_sql(db_path, generated_sql)
 
                 if exec_error:
                     if not first_failure_logged:

@@ -1,0 +1,877 @@
+{
+  "Qwen/Qwen2.5-7B-Instruct": {
+    "accuracy": {
+      "total": 30,
+      "syntax_accuracy": 0.6333333333333333,
+      "execution_accuracy": 0.6333333333333333,
+      "result_accuracy": 0.4
+    },
+    "details": [
+      {
+        "nql": "查询所有学生的姓名和年龄",
+        "expected_sql": "SELECT name, age FROM student",
+        "generated_sql": "SELECT name.name, , age FROM student INNER JOIN score ON student.id = score.student_id GROUP BY student.id;",
+        "error": "near \",\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询计算机科学专业的所有学生",
+        "expected_sql": "SELECT * FROM student WHERE major = '计算机科学'",
+        "generated_sql": "SELECT s.id, s.name, s.age, s.gender, s.major\nFROM student s\nWHERE s.major = '计算机科学';",
+        "generated_result": [
+          {
+            "id": 1,
+            "name": "张三",
+            "age": 20,
+            "gender": "男",
+            "major": "计算机科学"
+          },
+          {
+            "id": 2,
+            "name": "李四",
+            "age": 21,
+            "gender": "女",
+            "major": "计算机科学"
+          }
+        ],
+        "expected_result": [
+          {
+            "id": 1,
+            "name": "张三",
+            "age": 20,
+            "gender": "男",
+            "major": "计算机科学"
+          },
+          {
+            "id": 2,
+            "name": "李四",
+            "age": 21,
+            "gender": "女",
+            "major": "计算机科学"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询所有课程的名称和学分",
+        "expected_sql": "SELECT name, credit FROM course",
+        "generated_sql": "SELECT name, credit FROM course;",
+        "generated_result": [
+          {
+            "name": "数据库原理",
+            "credit": 3
+          },
+          {
+            "name": "操作系统",
+            "credit": 4
+          },
+          {
+            "name": "计算机网络",
+            "credit": 3
+          },
+          {
+            "name": "高等数学",
+            "credit": 4
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "数据库原理",
+            "credit": 3
+          },
+          {
+            "name": "操作系统",
+            "credit": 4
+          },
+          {
+            "name": "计算机网络",
+            "credit": 3
+          },
+          {
+            "name": "高等数学",
+            "credit": 4
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询学生张三的所有课程成绩",
+        "expected_sql": "SELECT c.name, s.score FROM student st JOIN score s ON st.id = s.student_id JOIN course c ON s.course_id = c.id WHERE st.name = '张三'",
+        "generated_sql": "SELECT s.name, , sc.course_id, , sc.score\nFROM student s\nJOIN score sc ON s.id = sc.student_id\nWHERE s.name = '张三'\nORDER BY sc.name;",
+        "error": "near \",\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询平均成绩最高的学生姓名",
+        "expected_sql": "SELECT st.name FROM student st JOIN score s ON st.id = s.student_id GROUP BY st.id ORDER BY AVG(s.score) DESC LIMIT 1",
+        "generated_sql": "SELECT s.name\nFROM student s\nJOIN score sc ON s.id = sc.student_id\nGROUP BY s.id\nORDER BY AVG(sc.score) DESC\nLIMIT 1;",
+        "generated_result": [
+          {
+            "name": "李四"
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "李四"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询有多少学生选修了数据库原理这门课",
+        "expected_sql": "SELECT COUNT(*) FROM score s JOIN course c ON s.course_id = c.id WHERE c.name = '数据库原理'",
+        "generated_sql": "SELECT COUNT(DISTINCT sc.student_id)\nFROM score AS path\nJOIN course AS c ON path.course_id = c.id\nWHERE c.name = '数据库原理';",
+        "error": "no such column: sc.student_id",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询所有成绩在90分以上的学生姓名和课程名称",
+        "expected_sql": "SELECT st.name, c.name FROM student st JOIN score s ON st.id = s.student_id JOIN course c ON s.course_id = c.id WHERE s.score > 90",
+        "generated_sql": "SELECT s.name, c.name\nFROM student s\nJOIN score sc ON s.id = sc.student_id\nJOIN course c ON c.id = sc.course_id\nWHERE sc.score > 90;",
+        "generated_result": [
+          {
+            "name": "张三",
+            "name_1": "高等数学"
+          },
+          {
+            "name": "李四",
+            "name_1": "数据库原理"
+          },
+          {
+            "name": "李四",
+            "name_1": "计算机网络"
+          },
+          {
+            "name": "赵六",
+            "name_1": "操作系统"
+          },
+          {
+            "name": "赵六",
+            "name_1": "高等数学"
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "张三",
+            "name_1": "高等数学"
+          },
+          {
+            "name": "李四",
+            "name_1": "数据库原理"
+          },
+          {
+            "name": "李四",
+            "name_1": "计算机网络"
+          },
+          {
+            "name": "赵六",
+            "name_1": "操作系统"
+          },
+          {
+            "name": "赵六",
+            "name_1": "高等数学"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询每个专业的学生人数",
+        "expected_sql": "SELECT major, COUNT(*) FROM student GROUP BY major",
+        "generated_sql": "SELECT major, COUNT(*) FROM student GROUP BY major;",
+        "generated_result": [
+          {
+            "major": "电子工程",
+            "COUNT(*)": 2
+          },
+          {
+            "major": "计算机科学",
+            "COUNT(*)": 2
+          },
+          {
+            "major": "软件工程",
+            "COUNT(*)": 1
+          }
+        ],
+        "expected_result": [
+          {
+            "major": "电子工程",
+            "COUNT(*)": 2
+          },
+          {
+            "major": "计算机科学",
+            "COUNT(*)": 2
+          },
+          {
+            "major": "软件工程",
+            "COUNT(*)": 1
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询没有选修操作系统这门课的学生姓名",
+        "expected_sql": "SELECT name FROM student WHERE id NOT IN (SELECT student_id FROM score s JOIN course c ON s.course_id = c.id WHERE c.name = '操作系统')",
+        "generated_sql": "SELECT s.name\nFROM student s\nLEFT JOIN score sc ON s.id = sc.student_id\nLEFT JOIN course c ON sc.course_id = c.id\nWHERE c.name != '操作系统' AND sc.course_id IS NULL;",
+        "generated_result": [],
+        "expected_result": [],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询王老师教授的所有课程的平均成绩",
+        "expected_sql": "SELECT c.name, AVG(s.score) FROM course c JOIN score s ON c.id = s.course_id WHERE c.teacher = '王老师' GROUP BY c.id",
+        "generated_sql": "SELECT c.name, , AVG(s.score) AS average_score\nFROM course c\nJOIN score s ON c.id = s.course_id\nWHERE c.teacher = '王老师'\nGROUP BY c.name;",
+        "error": "near \",\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询所有员工的姓名和工资",
+        "expected_sql": "SELECT name, salary FROM employee",
+        "generated_sql": "SELECT e.name,.salary FROM employee e;",
+        "error": "near \".\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询技术部的所有员工",
+        "expected_sql": "SELECT e.* FROM employee e JOIN department d ON e.department_id = d.id WHERE d.name = '技术部'",
+        "generated_sql": "SELECT e.name, e.age, e.salary, e.hire_date\nFROM employee e\nJOIN department d ON e.department_id = d.id\nWHERE d.name = '技术部';",
+        "generated_result": [
+          {
+            "name": "张明",
+            "age": 30,
+            "salary": 15000.0,
+            "hire_date": "2020-01-15"
+          },
+          {
+            "name": "李华",
+            "age": 28,
+            "salary": 12000.0,
+            "hire_date": "2021-03-20"
+          }
+        ],
+        "expected_result": [
+          {
+            "id": 1,
+            "name": "张明",
+            "age": 30,
+            "salary": 15000.0,
+            "department_id": 1,
+            "hire_date": "2020-01-15"
+          },
+          {
+            "id": 2,
+            "name": "李华",
+            "age": 28,
+            "salary": 12000.0,
+            "department_id": 1,
+            "hire_date": "2021-03-20"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询工资高于15000的员工姓名和部门",
+        "expected_sql": "SELECT e.name, d.name FROM employee e JOIN department d ON e.department_id = d.id WHERE e.salary > 15000",
+        "generated_sql": "SELECT employee.name, department.name FROM employee JOIN department ON employee.department_id = department.id WHERE employee.salary > 15000;",
+        "generated_result": [
+          {
+            "name": "王芳",
+            "name_1": "市场部"
+          },
+          {
+            "name": "赵强",
+            "name_1": "市场部"
+          },
+          {
+            "name": "陈伟",
+            "name_1": "财务部"
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "王芳",
+            "name_1": "市场部"
+          },
+          {
+            "name": "赵强",
+            "name_1": "市场部"
+          },
+          {
+            "name": "陈伟",
+            "name_1": "财务部"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询2020年及以后入职的员工",
+        "expected_sql": "SELECT * FROM employee WHERE hire_date >= '2020-01-01'",
+        "generated_sql": "SELECT id, name, age, salary, department_id, hire_date FROM employee WHERE hire_date >= '2020-01-01';",
+        "generated_result": [
+          {
+            "id": 1,
+            "name": "张明",
+            "age": 30,
+            "salary": 15000.0,
+            "department_id": 1,
+            "hire_date": "2020-01-15"
+          },
+          {
+            "id": 2,
+            "name": "李华",
+            "age": 28,
+            "salary": 12000.0,
+            "department_id": 1,
+            "hire_date": "2021-03-20"
+          },
+          {
+            "id": 4,
+            "name": "赵强",
+            "age": 32,
+            "salary": 16000.0,
+            "department_id": 2,
+            "hire_date": "2020-08-05"
+          },
+          {
+            "id": 5,
+            "name": "刘静",
+            "age": 29,
+            "salary": 14000.0,
+            "department_id": 3,
+            "hire_date": "2021-01-20"
+          },
+          {
+            "id": 7,
+            "name": "周丽",
+            "age": 27,
+            "salary": 11000.0,
+            "department_id": 4,
+            "hire_date": "2022-02-10"
+          }
+        ],
+        "expected_result": [
+          {
+            "id": 1,
+            "name": "张明",
+            "age": 30,
+            "salary": 15000.0,
+            "department_id": 1,
+            "hire_date": "2020-01-15"
+          },
+          {
+            "id": 2,
+            "name": "李华",
+            "age": 28,
+            "salary": 12000.0,
+            "department_id": 1,
+            "hire_date": "2021-03-20"
+          },
+          {
+            "id": 4,
+            "name": "赵强",
+            "age": 32,
+            "salary": 16000.0,
+            "department_id": 2,
+            "hire_date": "2020-08-05"
+          },
+          {
+            "id": 5,
+            "name": "刘静",
+            "age": 29,
+            "salary": 14000.0,
+            "department_id": 3,
+            "hire_date": "2021-01-20"
+          },
+          {
+            "id": 7,
+            "name": "周丽",
+            "age": 27,
+            "salary": 11000.0,
+            "department_id": 4,
+            "hire_date": "2022-02-10"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询每个部门的平均工资",
+        "expected_sql": "SELECT d.name, AVG(e.salary) FROM department d JOIN employee e ON d.id = e.department_id GROUP BY d.id",
+        "generated_sql": "SELECT d.name,.name,,,,,,,,e,AVG(e.salary) AS average_salary\nFROM employee e\nJOIN department.department d ON e.department_id.id =.department_id.id\nGROUP BY e.name;.name;",
+        "error": "near \".\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询工资最高的员工姓名和部门",
+        "expected_sql": "SELECT e.name, d.name FROM employee e JOIN department d ON e.department_id = d.id ORDER BY e.salary DESC LIMIT 1",
+        "generated_sql": "根据 e 修复后的 SQL 语:\n``` e  e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e;",
+        "error": "near \"根据\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询北京地区所有部门的员工总数",
+        "expected_sql": "SELECT d.name, COUNT(e.id) FROM department d LEFT JOIN employee e ON d.id = e.department_id WHERE d.location = '北京' GROUP BY d.id",
+        "generated_sql": "SELECT COUNT(*) FROM employee WHERE department_id IN (SELECT id FROM department WHERE location = '北京');",
+        "generated_result": [
+          {
+            "COUNT(*)": 4
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "技术部",
+            "COUNT(e.id)": 2
+          },
+          {
+            "name": "财务部",
+            "COUNT(e.id)": 2
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询年龄在30岁以下的员工姓名和工资",
+        "expected_sql": "SELECT name, salary FROM employee WHERE age < 30",
+        "generated_sql": "SELECT e.name,.salary\nFROM employee e\nWHERE e.age < 3. 3.id e 3  e  e  e 3  e  e  e 3  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e  e;",
+        "error": "near \".\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询每个部门工资最高的员工",
+        "expected_sql": "SELECT d.name, e.name, e.salary FROM department d JOIN employee e ON d.id = e.department_id WHERE e.salary = (SELECT MAX(salary) FROM employee WHERE department_id = d.id)",
+        "generated_sql": "SELECT e.name, e.age, e.salary, e.department_id, e.hire_date\nFROM employee e\nJOIN (\nSELECT department_id, MAX(salary) AS max_salary\nFROM employee\nGROUP BY department_id\n) e1 ON e.department_id = e1.department_id AND e.salary = e1.max_salary;",
+        "generated_result": [
+          {
+            "name": "张明",
+            "age": 30,
+            "salary": 15000.0,
+            "department_id": 1,
+            "hire_date": "2020-01-15"
+          },
+          {
+            "name": "王芳",
+            "age": 35,
+            "salary": 18000.0,
+            "department_id": 2,
+            "hire_date": "2019-05-10"
+          },
+          {
+            "name": "陈伟",
+            "age": 40,
+            "salary": 20000.0,
+            "department_id": 3,
+            "hire_date": "2018-09-15"
+          },
+          {
+            "name": "周丽",
+            "age": 27,
+            "salary": 11000.0,
+            "department_id": 4,
+            "hire_date": "2022-02-10"
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "技术部",
+            "name_1": "张明",
+            "salary": 15000.0
+          },
+          {
+            "name": "市场部",
+            "name_1": "王芳",
+            "salary": 18000.0
+          },
+          {
+            "name": "财务部",
+            "name_1": "陈伟",
+            "salary": 20000.0
+          },
+          {
+            "name": "人事部",
+            "name_1": "周丽",
+            "salary": 11000.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询入职时间最早的3名员工",
+        "expected_sql": "SELECT * FROM employee ORDER BY hire_date ASC LIMIT 3",
+        "generated_sql": "修复后的 SQL 语:\n``` e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e;",
+        "error": "near \"修复后的\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询所有从北京出发的航班",
+        "expected_sql": "SELECT * FROM flight WHERE departure_city = '北京'",
+        "generated_sql": "SELECT f.id, f.flightline_id, f.fircraft_city, f.arrival_city FROM flight f JOIN airline a ON f.fircraft_id = a.id WHERE f.departure_city = '北京';",
+        "error": "no such column: f.flightline_id",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询中国国航的所有航班号和价格",
+        "expected_sql": "SELECT f.flight_number, f.price FROM flight f JOIN airline a ON f.airline_id = a.id WHERE a.name = '中国国航'",
+        "generated_sql": "SELECT f.flight_number, f.price FROM airline a JOIN flight f ON a.id = f.airline_id WHERE a.name = '中国国航';",
+        "generated_result": [
+          {
+            "flight_number": "CA1234",
+            "price": 680.0
+          },
+          {
+            "flight_number": "CA5678",
+            "price": 850.0
+          }
+        ],
+        "expected_result": [
+          {
+            "flight_number": "CA1234",
+            "price": 680.0
+          },
+          {
+            "flight_number": "CA5678",
+            "price": 850.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询从上海到深圳的航班信息",
+        "expected_sql": "SELECT * FROM flight WHERE departure_city = '上海' AND arrival_city = '深圳'",
+        "generated_sql": "SELECT f.id,?, fflight行?, , f出发城市?, , , 到达城市? ?, 出发时间? ?, 到达时间? ?, 价格? FROM flight f JOIN airline a ON f.airline_id = a.id WHERE 出发城市? = '上海' AND 到达城市? = '深圳';",
+        "error": "near \"?\": syntax error",
+        "syntax_correct": false,
+        "execution_correct": false,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询价格低于700元的航班",
+        "expected_sql": "SELECT * FROM flight WHERE price < 700",
+        "generated_sql": "SELECT * FROM flight WHERE price < 1;",
+        "generated_result": [],
+        "expected_result": [
+          {
+            "id": 1,
+            "airline_id": 1,
+            "flight_number": "CA1234",
+            "departure_city": "北京",
+            "arrival_city": "上海",
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "price": 680.0
+          },
+          {
+            "id": 3,
+            "airline_id": 2,
+            "flight_number": "MU1234",
+            "departure_city": "上海",
+            "arrival_city": "北京",
+            "departure_time": "11:00",
+            "arrival_time": "13:30",
+            "price": 650.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "easy"
+      },
+      {
+        "nql": "查询每个航空公司的航班数量",
+        "expected_sql": "SELECT a.name, COUNT(f.id) FROM airline a LEFT JOIN flight f ON a.id = f.airline_id GROUP BY a.id",
+        "generated_sql": "SELECT a.name, COUNT(f.id) FROM airline a JOIN flight f ON a.id = f.airline_id GROUP BY a.name;",
+        "generated_result": [
+          {
+            "name": "东方航空",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "中国国航",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "南方航空",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "海南航空",
+            "COUNT(f.id)": 2
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "中国国航",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "东方航空",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "南方航空",
+            "COUNT(f.id)": 2
+          },
+          {
+            "name": "海南航空",
+            "COUNT(f.id)": 2
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询上午出发的所有航班",
+        "expected_sql": "SELECT * FROM flight WHERE departure_time < '12:00'",
+        "generated_sql": "SELECT id, airline_id, flight_number, departure_city, arrival_city, departure_time, arrival_time, price FROM flight WHERE departure_time LIKE '%AM%';",
+        "generated_result": [],
+        "expected_result": [
+          {
+            "id": 1,
+            "airline_id": 1,
+            "flight_number": "CA1234",
+            "departure_city": "北京",
+            "arrival_city": "上海",
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "price": 680.0
+          },
+          {
+            "id": 2,
+            "airline_id": 1,
+            "flight_number": "CA5678",
+            "departure_city": "北京",
+            "arrival_city": "广州",
+            "departure_time": "09:30",
+            "arrival_time": "12:45",
+            "price": 850.0
+          },
+          {
+            "id": 3,
+            "airline_id": 2,
+            "flight_number": "MU1234",
+            "departure_city": "上海",
+            "arrival_city": "北京",
+            "departure_time": "11:00",
+            "arrival_time": "13:30",
+            "price": 650.0
+          },
+          {
+            "id": 5,
+            "airline_id": 3,
+            "flight_number": "CZ1234",
+            "departure_city": "广州",
+            "arrival_city": "北京",
+            "departure_time": "07:30",
+            "arrival_time": "10:45",
+            "price": 820.0
+          },
+          {
+            "id": 7,
+            "airline_id": 4,
+            "flight_number": "HU1234",
+            "departure_city": "深圳",
+            "arrival_city": "上海",
+            "departure_time": "10:00",
+            "arrival_time": "12:30",
+            "price": 700.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询从北京到上海的最便宜航班",
+        "expected_sql": "SELECT * FROM flight WHERE departure_city = '北京' AND arrival_city = '上海' ORDER BY price ASC LIMIT 1",
+        "generated_sql": "SELECT f.id, f.flight_number, f.departure_city, f.arrival_city, f.departure_time, f.arrival_time, f.price\nFROM flight f\nJOIN airline a ON f.airline_id = a.id\nWHERE f.departure_city = '北京' AND f.arrival_city = '上海'\nORDER BY f.price ASC\nLIMIT 1;",
+        "generated_result": [
+          {
+            "id": 1,
+            "flight_number": "CA1234",
+            "departure_city": "北京",
+            "arrival_city": "上海",
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "price": 680.0
+          }
+        ],
+        "expected_result": [
+          {
+            "id": 1,
+            "airline_id": 1,
+            "flight_number": "CA1234",
+            "departure_city": "北京",
+            "arrival_city": "上海",
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "price": 680.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询飞行时间最短的航班",
+        "expected_sql": "SELECT * FROM flight ORDER BY (strftime('%s', arrival_time) - strftime('%s', departure_time)) ASC LIMIT 1",
+        "generated_sql": "SELECT id, departure_time, arrival_time, arrival_time - departure_time AS duration\nFROM flight\nORDER BY duration\nLIMIT 1;",
+        "generated_result": [
+          {
+            "id": 1,
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "duration": 2
+          }
+        ],
+        "expected_result": [
+          {
+            "id": 1,
+            "airline_id": 1,
+            "flight_number": "CA1234",
+            "departure_city": "北京",
+            "arrival_city": "上海",
+            "departure_time": "08:00",
+            "arrival_time": "10:30",
+            "price": 680.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": false,
+        "difficulty": "hard"
+      },
+      {
+        "nql": "查询所有飞往广州的航班的航空公司名称",
+        "expected_sql": "SELECT DISTINCT a.name FROM airline a JOIN flight f ON a.id = f.airline_id WHERE f.arrival_city = '广州'",
+        "generated_sql": "SELECT airline.name FROM flight JOIN airline ON flight.airline_id = airline.id WHERE arrival_city = '广州';",
+        "generated_result": [
+          {
+            "name": "中国国航"
+          }
+        ],
+        "expected_result": [
+          {
+            "name": "中国国航"
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      },
+      {
+        "nql": "查询每个城市出发的航班平均价格",
+        "expected_sql": "SELECT departure_city, AVG(price) FROM flight GROUP BY departure_city",
+        "generated_sql": "SELECT departure_city, AVG(price) FROM flight GROUP BY departure_city;",
+        "generated_result": [
+          {
+            "departure_city": "上海",
+            "AVG(price)": 685.0
+          },
+          {
+            "departure_city": "北京",
+            "AVG(price)": 765.0
+          },
+          {
+            "departure_city": "广州",
+            "AVG(price)": 800.0
+          },
+          {
+            "departure_city": "深圳",
+            "AVG(price)": 790.0
+          }
+        ],
+        "expected_result": [
+          {
+            "departure_city": "上海",
+            "AVG(price)": 685.0
+          },
+          {
+            "departure_city": "北京",
+            "AVG(price)": 765.0
+          },
+          {
+            "departure_city": "广州",
+            "AVG(price)": 800.0
+          },
+          {
+            "departure_city": "深圳",
+            "AVG(price)": 790.0
+          }
+        ],
+        "syntax_correct": true,
+        "execution_correct": true,
+        "result_correct": true,
+        "difficulty": "medium"
+      }
+    ]
+  }
+}

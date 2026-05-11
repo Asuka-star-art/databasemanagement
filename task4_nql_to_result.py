@@ -1,8 +1,7 @@
-import pandas as pd
 from tqdm import tqdm
 
 from task1_nql_to_sql import generate_sql
-from utils import MODELS, call_model, execute_sql, get_db_schema, load_test_cases, save_results
+from utils import MODELS, call_model, execute_sql, get_db_schema, load_test_cases, result_to_table, save_results
 
 
 def generate_result_direct(model_name, db_schema, nql):
@@ -34,8 +33,7 @@ def generate_result_via_sql(model_name, db_schema, nql, db_path):
     if exec_error:
         return None, exec_error
 
-    result_df = pd.DataFrame(result)
-    return result_df.to_string(index=False), None
+    return result_to_table(result), None
 
 
 def evaluate_task4():
@@ -60,7 +58,7 @@ def evaluate_task4():
                 difficulty = case["difficulty"]
 
                 expected_result, _ = execute_sql(db_path, expected_sql)
-                expected_table = pd.DataFrame(expected_result).to_string(index=False)
+                expected_table = result_to_table(expected_result)
 
                 direct_result, direct_error = generate_result_direct(model, db_schema, nql)
                 via_sql_result, via_sql_error = generate_result_via_sql(model, db_schema, nql, db_path)
