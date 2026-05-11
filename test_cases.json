@@ -1,0 +1,158 @@
+{
+  "student": [
+    {
+      "nql": "查询所有学生的姓名和年龄",
+      "sql": "SELECT name, age FROM student",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询计算机科学专业的所有学生",
+      "sql": "SELECT * FROM student WHERE major = '计算机科学'",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询所有课程的名称和学分",
+      "sql": "SELECT name, credit FROM course",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询学生张三的所有课程成绩",
+      "sql": "SELECT c.name, s.score FROM student st JOIN score s ON st.id = s.student_id JOIN course c ON s.course_id = c.id WHERE st.name = '张三'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询平均成绩最高的学生姓名",
+      "sql": "SELECT st.name FROM student st JOIN score s ON st.id = s.student_id GROUP BY st.id ORDER BY AVG(s.score) DESC LIMIT 1",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询有多少学生选修了数据库原理这门课",
+      "sql": "SELECT COUNT(*) FROM score s JOIN course c ON s.course_id = c.id WHERE c.name = '数据库原理'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询所有成绩在90分以上的学生姓名和课程名称",
+      "sql": "SELECT st.name, c.name FROM student st JOIN score s ON st.id = s.student_id JOIN course c ON s.course_id = c.id WHERE s.score > 90",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询每个专业的学生人数",
+      "sql": "SELECT major, COUNT(*) FROM student GROUP BY major",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询没有选修操作系统这门课的学生姓名",
+      "sql": "SELECT name FROM student WHERE id NOT IN (SELECT student_id FROM score s JOIN course c ON s.course_id = c.id WHERE c.name = '操作系统')",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询王老师教授的所有课程的平均成绩",
+      "sql": "SELECT c.name, AVG(s.score) FROM course c JOIN score s ON c.id = s.course_id WHERE c.teacher = '王老师' GROUP BY c.id",
+      "difficulty": "hard"
+    }
+  ],
+  "company": [
+    {
+      "nql": "查询所有员工的姓名和工资",
+      "sql": "SELECT name, salary FROM employee",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询技术部的所有员工",
+      "sql": "SELECT e.* FROM employee e JOIN department d ON e.department_id = d.id WHERE d.name = '技术部'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询工资高于15000的员工姓名和部门",
+      "sql": "SELECT e.name, d.name FROM employee e JOIN department d ON e.department_id = d.id WHERE e.salary > 15000",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询2020年及以后入职的员工",
+      "sql": "SELECT * FROM employee WHERE hire_date >= '2020-01-01'",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询每个部门的平均工资",
+      "sql": "SELECT d.name, AVG(e.salary) FROM department d JOIN employee e ON d.id = e.department_id GROUP BY d.id",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询工资最高的员工姓名和部门",
+      "sql": "SELECT e.name, d.name FROM employee e JOIN department d ON e.department_id = d.id ORDER BY e.salary DESC LIMIT 1",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询北京地区所有部门的员工总数",
+      "sql": "SELECT d.name, COUNT(e.id) FROM department d LEFT JOIN employee e ON d.id = e.department_id WHERE d.location = '北京' GROUP BY d.id",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询年龄在30岁以下的员工姓名和工资",
+      "sql": "SELECT name, salary FROM employee WHERE age < 30",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询每个部门工资最高的员工",
+      "sql": "SELECT d.name, e.name, e.salary FROM department d JOIN employee e ON d.id = e.department_id WHERE e.salary = (SELECT MAX(salary) FROM employee WHERE department_id = d.id)",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询入职时间最早的3名员工",
+      "sql": "SELECT * FROM employee ORDER BY hire_date ASC LIMIT 3",
+      "difficulty": "medium"
+    }
+  ],
+  "flight": [
+    {
+      "nql": "查询所有从北京出发的航班",
+      "sql": "SELECT * FROM flight WHERE departure_city = '北京'",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询中国国航的所有航班号和价格",
+      "sql": "SELECT f.flight_number, f.price FROM flight f JOIN airline a ON f.airline_id = a.id WHERE a.name = '中国国航'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询从上海到深圳的航班信息",
+      "sql": "SELECT * FROM flight WHERE departure_city = '上海' AND arrival_city = '深圳'",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询价格低于700元的航班",
+      "sql": "SELECT * FROM flight WHERE price < 700",
+      "difficulty": "easy"
+    },
+    {
+      "nql": "查询每个航空公司的航班数量",
+      "sql": "SELECT a.name, COUNT(f.id) FROM airline a LEFT JOIN flight f ON a.id = f.airline_id GROUP BY a.id",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询上午出发的所有航班",
+      "sql": "SELECT * FROM flight WHERE departure_time < '12:00'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询从北京到上海的最便宜航班",
+      "sql": "SELECT * FROM flight WHERE departure_city = '北京' AND arrival_city = '上海' ORDER BY price ASC LIMIT 1",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询飞行时间最短的航班",
+      "sql": "SELECT * FROM flight ORDER BY (strftime('%s', arrival_time) - strftime('%s', departure_time)) ASC LIMIT 1",
+      "difficulty": "hard"
+    },
+    {
+      "nql": "查询所有飞往广州的航班的航空公司名称",
+      "sql": "SELECT DISTINCT a.name FROM airline a JOIN flight f ON a.id = f.airline_id WHERE f.arrival_city = '广州'",
+      "difficulty": "medium"
+    },
+    {
+      "nql": "查询每个城市出发的航班平均价格",
+      "sql": "SELECT departure_city, AVG(price) FROM flight GROUP BY departure_city",
+      "difficulty": "medium"
+    }
+  ]
+}
